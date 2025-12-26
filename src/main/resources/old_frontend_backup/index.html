@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hospital Management - Dashboard</title>
+
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous">
+
+    <style>
+      :root{
+        --medical-blue: #0b74d1;
+        --soft-bg: #f8fbff;
+        --card-shadow: 0 6px 18px rgba(11,116,209,0.08);
+      }
+      body{
+        background: linear-gradient(180deg, var(--soft-bg) 0%, #ffffff 100%);
+        color: #1f2937;
+      }
+      .navbar-brand{ font-weight:700; color:var(--medical-blue) !important; }
+      .card{ border-radius: .6rem; box-shadow: var(--card-shadow); }
+      .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 6px 18px rgba(11,116,209,0.12); }
+      .btn{ transition: all .18s ease; }
+      .sidebar{ min-height: 100vh; background: #ffffff; border-right: 1px solid #eef2f7; }
+      .sidebar .nav-link{ color:#52606d; }
+      .sidebar .nav-link.active{ color:var(--medical-blue); font-weight:600; }
+
+      /* fade-in animation for table */
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+      .fade-in{ animation: fadeIn 360ms ease-out; }
+
+      .table-actions .btn { padding: .28rem .5rem; }
+      .small-muted{ color:#6b7280; font-size: .85rem; }
+
+      /* Sections with smooth transitions */
+      .section { transition: opacity .28s ease, max-height .36s ease, transform .28s ease; overflow: hidden; }
+      .section.hidden { opacity: 0; max-height: 0; transform: translateY(6px); pointer-events: none; }
+      .section.visible { opacity: 1; max-height: 2000px; transform: translateY(0); pointer-events: auto; }
+
+      .hero { background: linear-gradient(90deg, rgba(11,116,209,0.06), rgba(11,116,209,0.03)); border-radius:.5rem; }
+
+    </style>
+  </head>
+  <body>
+
+    <div class="d-flex">
+      <!-- Sidebar -->
+      <aside class="sidebar p-3 d-none d-md-block" style="width:220px">
+        <div class="mb-4">
+          <a class="navbar-brand d-block" href="/">Hospital Management</a>
+          <div class="small-muted">Admin Dashboard</div>
+        </div>
+        <nav class="nav flex-column">
+          <a class="nav-link active" href="#" id="navDashboard"><i class="fa-solid fa-house me-2"></i> Dashboard</a>
+          <a class="nav-link" href="#" id="navPatients"><i class="fa-solid fa-user-injured me-2"></i> Patients</a>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <div class="flex-fill p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3 class="mb-0">Patients</h3>
+          <div>
+            <button class="btn btn-outline-secondary me-2" id="refreshBtn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+            <button class="btn btn-outline-primary d-md-none" id="openSidebarBtn"><i class="fa-solid fa-bars"></i></button>
+          </div>
+        </div>
+
+        <!-- Dashboard Hero -->
+        <div id="dashboardSection" class="section visible mb-4">
+          <div class="card hero p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h1 class="h4 mb-1">Welcome to Hospital Management</h1>
+                <p class="mb-0 text-muted">Quickly register and manage patients with a clean interface.</p>
+              </div>
+              <div>
+                <button class="btn btn-primary" id="viewPatientsBtn"><i class="fa-solid fa-user-injured me-2"></i> View Patients</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patients Section -->
+        <div id="patientsSection" class="section hidden">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Register / Edit Patient</h5>
+                <form id="patientForm" novalidate>
+                  <input type="hidden" id="patientId">
+
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" id="name" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="reason" class="form-label">Reason</label>
+                    <input type="text" id="reason" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="tel" id="phone" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="age" class="form-label">Age</label>
+                    <input type="number" id="age" class="form-control" min="0" required>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-primary flex-fill" id="submitBtn" type="submit">
+                      <i class="fa-solid fa-plus me-2"></i>
+                      <span id="submitText">Add Patient</span>
+                    </button>
+                    <button class="btn btn-outline-secondary" id="cancelEditBtn" type="button" style="display:none">Cancel</button>
+                  </div>
+                </form>
+                <div class="mt-3 small-muted">Tip: Click edit to load values into the form.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive fade-in" id="tableWrapper">
+                  <table class="table table-hover align-middle" id="patientsTable">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Reason</th>
+                        <th>Phone</th>
+                        <th>Age</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script>
+      const apiBase = '/api/patients';
+
+      const patientForm = document.getElementById('patientForm');
+      const patientsTableBody = document.querySelector('#patientsTable tbody');
+      const submitText = document.getElementById('submitText');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      const tableWrapper = document.getElementById('tableWrapper');
+
+      function showAlert(message, type='info'){
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} alert-dismissible fade show position-fixed m-3`;
+        toast.style.right = '20px';
+        toast.style.top = '20px';
+        toast.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        document.body.appendChild(toast);
+        setTimeout(()=>{ try{ toast.remove(); }catch(e){} }, 3000);
+      }
+
+      async function loadPatients(){
+        try{
+          const res = await fetch(apiBase);
+          if(!res.ok) throw new Error('Failed to load');
+          const patients = await res.json();
+          renderTable(patients);
+          // trigger fade animation
+          tableWrapper.classList.remove('fade-in');
+          void tableWrapper.offsetWidth; // reflow
+          tableWrapper.classList.add('fade-in');
+        }catch(err){
+          console.error(err);
+          patientsTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Could not load patients</td></tr>';
+        }
+      }
+
+      function renderTable(patients){
+        if(!patients || patients.length === 0){
+          patientsTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No patients yet</td></tr>';
+          return;
+        }
+        patientsTableBody.innerHTML = '';
+        for(const p of patients){
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${p.id ?? ''}</td>
+            <td>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.reason)}</td>
+            <td>${escapeHtml(p.phone)}</td>
+            <td>${p.age ?? ''}</td>
+            <td class="text-end table-actions">
+              <button class="btn btn-sm btn-outline-secondary me-1" data-id="${p.id}" data-action="edit" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-sm btn-outline-danger" data-id="${p.id}" data-action="delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          `;
+          patientsTableBody.appendChild(tr);
+        }
+
+        // attach events (delegation would also work)
+        patientsTableBody.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+          btn.addEventListener('click', async (e)=>{
+            const id = e.currentTarget.getAttribute('data-id');
+            if(!confirm('Delete this patient?')) return;
+            await deletePatient(id);
+          });
+        });
+
+        patientsTableBody.querySelectorAll('button[data-action="edit"]').forEach(btn => {
+          btn.addEventListener('click', (e)=>{
+            const id = e.currentTarget.getAttribute('data-id');
+            const row = e.currentTarget.closest('tr');
+            populateFormForEdit(row, id);
+          });
+        });
+      }
+
+      function populateFormForEdit(row, id){
+        const cols = row.querySelectorAll('td');
+        document.getElementById('patientId').value = id;
+        document.getElementById('name').value = cols[1].innerText;
+        document.getElementById('reason').value = cols[2].innerText;
+        document.getElementById('phone').value = cols[3].innerText;
+        document.getElementById('age').value = cols[4].innerText;
+        submitText.textContent = 'Save Changes';
+        cancelEditBtn.style.display = '';
+      }
+
+      async function addPatient(event){
+        // event: submit event from the form
+        try {
+          // Prevent default in case caller didn't
+          if(event && typeof event.preventDefault === 'function') event.preventDefault();
+
+          const payload = {
+            name: document.getElementById('name').value.trim(),
+            reason: document.getElementById('reason').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            age: Number(document.getElementById('age').value)
+          };
+
+          const res = await fetch(apiBase, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if(!res.ok) throw new Error('Failed to add patient');
+
+          // Ensure the server has saved the patient before changing views
+          await res.json();
+
+          // Reset form and switch to Patients view, refreshing the list
+          patientForm.reset();
+          document.getElementById('patientId').value = '';
+          submitText.textContent = 'Add Patient';
+          cancelEditBtn.style.display = 'none';
+
+          showSection('patients');
+          await loadPatients();
+          showAlert('Patient added', 'success');
+        } catch(err){
+          console.error(err);
+          showAlert('Could not add patient', 'danger');
+        }
+      }
+
+      async function updatePatient(id, payload){
+        // If id isn't passed, fall back to the hidden input value
+        const idFromField = document.getElementById('patientId').value;
+        const numericId = Number(id ?? idFromField);
+        if(!numericId) throw new Error('Invalid patient id for update');
+
+        // ensure payload has valid types
+        if(!payload || typeof payload !== 'object') throw new Error('Invalid payload');
+        if(!payload.id) payload.id = numericId;
+
+        const res = await fetch(`${apiBase}/${numericId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if(!res.ok){
+          const errText = await res.text();
+          throw new Error(`Failed to update (${res.status}): ${errText}`);
+        }
+        return await res.json();
+      }
+
+      async function deletePatient(id){
+        try{
+          const res = await fetch(`${apiBase}/${id}`, { method: 'DELETE' });
+          if(res.status === 204 || res.ok){
+            showAlert('Patient deleted', 'success');
+            await loadPatients();
+          } else {
+            throw new Error('Delete failed');
+          }
+        }catch(err){ console.error(err); showAlert('Could not delete', 'danger'); }
+      }
+
+      patientForm.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const id = document.getElementById('patientId').value;
+        const payload = {
+          name: document.getElementById('name').value.trim(),
+          reason: document.getElementById('reason').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          age: Number(document.getElementById('age').value)
+        };
+        if(!payload.name || !payload.reason || !payload.phone || isNaN(payload.age)){
+          showAlert('Please fill in all fields correctly', 'warning');
+          return;
+        }
+
+        try{
+          if(id){
+            await updatePatient(id, payload);
+            showAlert('Patient updated', 'success');
+            // show patients and refresh
+            showSection('patients');
+            await loadPatients();
+          } else {
+            // Pass the event to addPatient which will perform the POST and switch view
+            await addPatient(e);
+            return; // navigating away / switching view after success
+          }
+          patientForm.reset();
+          document.getElementById('patientId').value = '';
+          submitText.textContent = 'Add Patient';
+          cancelEditBtn.style.display = 'none';
+        }catch(err){ console.error(err); showAlert('Save failed', 'danger'); }
+      });
+
+      cancelEditBtn.addEventListener('click', ()=>{
+        patientForm.reset();
+        document.getElementById('patientId').value = '';
+        submitText.textContent = 'Add Patient';
+        cancelEditBtn.style.display = 'none';
+      });
+
+      function escapeHtml(unsafe) {
+        if(unsafe === null || unsafe === undefined) return '';
+        return String(unsafe)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+      }
+
+      // initial load and UI wiring
+      document.addEventListener('DOMContentLoaded', ()=>{
+        // Preload patients data immediately so table is ready
+        loadPatients();
+
+        // Expose a global showSection function to toggle visible section
+        function setActiveNav(id){
+          document.querySelectorAll('.sidebar .nav-link').forEach(n=>n.classList.remove('active'));
+          const el = document.getElementById(id);
+          if(el) el.classList.add('active');
+        }
+
+        window.showSection = function(name){
+          const dashboard = document.getElementById('dashboardSection');
+          const patients = document.getElementById('patientsSection');
+          if(!dashboard || !patients) return;
+          if(name === 'dashboard'){
+            dashboard.classList.remove('hidden'); dashboard.classList.add('visible');
+            patients.classList.remove('visible'); patients.classList.add('hidden');
+            setActiveNav('navDashboard');
+          } else if(name === 'patients'){
+            patients.classList.remove('hidden'); patients.classList.add('visible');
+            dashboard.classList.remove('visible'); dashboard.classList.add('hidden');
+            setActiveNav('navPatients');
+            // ensure fresh data each time the section is shown
+            loadPatients();
+          }
+        }
+
+        // Wire nav links
+        const navDashboard = document.getElementById('navDashboard');
+        const navPatients = document.getElementById('navPatients');
+        if(navDashboard) navDashboard.addEventListener('click', (e)=>{ e.preventDefault(); showSection('dashboard'); });
+        if(navPatients) navPatients.addEventListener('click', (e)=>{ e.preventDefault(); showSection('patients'); });
+
+        // Wire view patients hero button
+        const viewPatientsBtn = document.getElementById('viewPatientsBtn');
+        if(viewPatientsBtn) viewPatientsBtn.addEventListener('click', ()=> showSection('patients'));
+
+        // Wire the refresh button
+        const refreshBtn = document.getElementById('refreshBtn');
+        if(refreshBtn) refreshBtn.addEventListener('click', loadPatients);
+
+        // Sidebar toggle for small screens
+        const openSidebarBtn = document.getElementById('openSidebarBtn');
+        const sidebar = document.querySelector('.sidebar');
+        if(openSidebarBtn && sidebar){
+          openSidebarBtn.addEventListener('click', ()=>{ sidebar.classList.toggle('d-none'); });
+        }
+
+        // Start on dashboard
+        showSection('dashboard');
+      });
+    </script>
+  </body>
+</html>

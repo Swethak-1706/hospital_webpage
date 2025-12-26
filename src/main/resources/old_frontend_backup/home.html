@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Advanced Healthcare You Can Trust — Hospital Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <style>
+      :root{ --medical-blue: #0b74d1; --soft-bg: #f4f9ff; }
+      body{ background: linear-gradient(180deg,var(--soft-bg),#ffffff); color:#0f172a; }
+      .hero-cta{ background: linear-gradient(90deg, rgba(11,116,209,0.95), rgba(11,116,209,0.85)); color: #fff; border-radius: .8rem; padding: 3.2rem; box-shadow: 0 12px 36px rgba(11,116,209,0.08); }
+      .service-card{ border-radius: .6rem; transition: transform .18s ease, box-shadow .18s ease; }
+      .service-card:hover{ transform: translateY(-6px); box-shadow: 0 10px 28px rgba(11,116,209,0.08); }
+      .cta-large{ background: #fff; color: var(--medical-blue); border-radius: .6rem; padding: .9rem 1.6rem; font-weight:700; }
+      .contact{ background: #fff; border-radius: .6rem; padding:1.6rem; box-shadow: 0 8px 24px rgba(15,23,42,0.04); }
+      .navbar-brand{ color:var(--medical-blue); font-weight:700; }
+    </style>
+  </head>
+  <body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand" href="/">Hospital Management</a>
+        <div class="ms-auto">
+          <a class="btn btn-outline-primary" href="/dashboard">Enter Patient Management Portal</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-5">
+      <section class="hero-cta text-center mb-5" style="background: linear-gradient(90deg, rgba(11,116,209,0.95), rgba(6,95,170,0.95));">
+        <div class="container">
+          <h1 class="display-4 fw-bold mb-3">Care You Can Trust, Service You Can Rely On</h1>
+          <p class="lead mb-4 text-white-75">State-of-the-art facilities, compassionate staff, and integrated care across all departments to keep your family healthy.</p>
+          <a href="/dashboard" class="btn btn-light btn-lg cta-large">Go to Management Portal</a>
+        </div>
+      </section>
+
+      <section class="mb-5">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card service-card p-4 h-100">
+              <div class="d-flex align-items-start gap-3">
+                <div class="fs-2 text-primary"><i class="fa-solid fa-ambulance"></i></div>
+                <div>
+                  <h5 class="mb-1">Emergency 24/7</h5>
+                  <p class="mb-0 text-muted small">Around-the-clock emergency services with rapid response teams and advanced life support.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card service-card p-4 h-100">
+              <div class="d-flex align-items-start gap-3">
+                <div class="fs-2 text-primary"><i class="fa-solid fa-user-md"></i></div>
+                <div>
+                  <h5 class="mb-1">Expert Specialists</h5>
+                  <p class="mb-0 text-muted small">Highly experienced consultants and multi-disciplinary teams providing personalized care plans.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card service-card p-4 h-100">
+              <div class="d-flex align-items-start gap-3">
+                <div class="fs-2 text-primary"><i class="fa-solid fa-pills"></i></div>
+                <div>
+                  <h5 class="mb-1">Pharmacy Services</h5>
+                  <p class="mb-0 text-muted small">On-site pharmacy with medication counseling and quick dispensing for patient convenience.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact mb-5">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h5 class="mb-2">Contact Us</h5>
+            <p class="mb-1 text-muted">456 Health Blvd, Care City, CA 90000</p>
+            <p class="mb-0 text-muted">Phone: (555) 987-6543 • Email: contact@hospital.example</p>
+          </div>
+          <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="/dashboard" class="btn btn-primary">Go to Management Portal</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="text-center text-muted small py-4">© 2025 Hospital Management — Trusted Care for Your Community</footer>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"></script>
+  </body>
+</html>
